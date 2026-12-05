@@ -763,13 +763,12 @@
       return (across / (l.w + m)) ** 2 + (along / (l.len + m)) ** 2 <= 1;
     };
 
-    let seed = parseInt(store.get('pd_plant_seed_v5', '0'), 10);
-    if (!seed) { seed = (Math.random() * 2 ** 31) | 0 || 7; store.set('pd_plant_seed_v5', String(seed)); }
-    let stage = Math.max(0, Math.min(MAX, parseInt(store.get('pd_plant_stage_v5', '0'), 10) || 0));
-    try {   // for testing: ?plant=reset starts over, ?plant=5 jumps to a stage
+    // every visit (and every refresh) starts with the small plant, and it grows a little differently each time
+    let seed = (Math.random() * 2 ** 31) | 0 || 7;
+    let stage = 0;
+    try {   // for testing: ?plant=5 starts at a stage
       const q = new URLSearchParams(location.search).get('plant');
-      if (q === 'reset') { stage = 0; seed = (Math.random() * 2 ** 31) | 0 || 7; store.set('pd_plant_seed_v5', String(seed)); store.set('pd_plant_stage_v5', '0'); }
-      else if (q !== null && /^\d+$/.test(q)) stage = Math.min(MAX, parseInt(q, 10));
+      if (q !== null && /^\d+$/.test(q)) stage = Math.min(MAX, parseInt(q, 10));
     } catch (e) { /* no query string */ }
 
     /* ---------- the monstera: space colonization */
@@ -1124,7 +1123,6 @@
         const grew = growStage(stage);
         stage = Math.min(MAX, stage + 1);
         if (stage >= MAX || !grew) { stage = MAX; finish(); }
-        store.set('pd_plant_stage_v5', String(stage));
         anim = { from: Math.min(from, iter - STEPS + 0.2), to: iter + 3, t0: performance.now(), dur: 2000 };
         return done ? 'bloomed' : 'grew';
       },
